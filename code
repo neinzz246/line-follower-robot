@@ -1,0 +1,76 @@
+// --- Pin Definitions ---
+int leftSensor = 2;    
+int rightSensor = 3;   
+
+int A = 4;   // Left motor IN1
+int B = 5;   // Left motor IN2
+int C = 6;   // Right motor IN3
+int D = 7;   // Right motor IN4
+
+// --- Motor Control Functions ---
+void forward() {
+  digitalWrite(A, HIGH);  // Left motor forward
+  digitalWrite(B, LOW);
+  digitalWrite(C, HIGH);  // Right motor forward
+  digitalWrite(D, LOW);
+}
+
+void leftTurn() {
+  digitalWrite(A, LOW);   // Stop left motor
+  digitalWrite(B, LOW);
+  digitalWrite(C, HIGH);  // Right motor forward
+  digitalWrite(D, LOW);
+}
+
+void rightTurn() {
+  digitalWrite(A, HIGH);  // Left motor forward
+  digitalWrite(B, LOW);
+  digitalWrite(C, LOW);   // Stop right motor
+  digitalWrite(D, LOW);
+}
+
+void stopMotors() {
+  digitalWrite(A, LOW);
+  digitalWrite(B, LOW);
+  digitalWrite(C, LOW);
+  digitalWrite(D, LOW);
+}
+
+// --- Setup ---
+void setup() {
+  pinMode(leftSensor, INPUT);
+  pinMode(rightSensor, INPUT);
+
+  pinMode(A, OUTPUT);
+  pinMode(B, OUTPUT);
+  pinMode(C, OUTPUT);
+  pinMode(D, OUTPUT);
+
+  Serial.begin(9600);
+}
+
+// --- Loop ---
+void loop() {
+  int left = digitalRead(leftSensor);
+  int right = digitalRead(rightSensor);
+
+  Serial.print("Left Sensor: ");
+  Serial.print(left);
+  Serial.print(" | Right Sensor: ");
+  Serial.println(right);
+
+  if (left == 1 && right == 1) {
+    forward();       // Both sensors on line → go straight
+  }
+  else if (left == 1 && right == 0) {
+    leftTurn();      // Left sensor on line, right off → turn left
+  }
+  else if (left == 0 && right == 1) {
+    rightTurn();     // Right sensor on line, left off → turn right
+  }
+  else {
+    stopMotors();    // Both off line → stop
+  }
+
+  delay(50);  // small delay for stability
+}
